@@ -181,7 +181,7 @@ onMounted(() => { loadCustomers(); load() })
       <div class="form-grid">
         <div class="field span-2">
           <label>商机名称 <span class="req">*</span></label>
-          <input v-model.trim="form.name" class="input" placeholder="如：某某公司 CRM 一期项目" maxlength="160" />
+          <input v-model.trim="form.name" class="input" placeholder="如：某某公司 CRM 项目" maxlength="160" />
         </div>
         <div class="field">
           <label>关联客户 <span class="req">*</span></label>

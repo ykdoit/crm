@@ -233,7 +233,7 @@ onMounted(load)
         </div>
         <div class="field"><label>联系人</label><input v-model.trim="form.contact_name" class="input" placeholder="联系人姓名" /></div>
         <div class="field"><label>联系电话</label><input v-model.trim="form.contact_phone" class="input" placeholder="手机号或座机" /></div>
-        <div class="field"><label>意向产品</label><input v-model.trim="form.product_interest" class="input" placeholder="如：CRM 一期标准版" /></div>
+        <div class="field"><label>意向产品</label><input v-model.trim="form.product_interest" class="input" placeholder="如：CRM 标准版" /></div>
         <div class="field">
           <label>负责人</label>
           <select v-model="form.owner_id" class="select">

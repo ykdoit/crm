@@ -173,7 +173,7 @@ def seed_demo(db: Session, admin: User, manager: User, sales: User) -> None:
 
     leads = [
         Lead(code="LD20260001", name="苏州精密机械线索", source="website", contact_name="赵先生",
-             contact_phone="13900001001", product_interest="CRM 一期标准版", status="new",
+             contact_phone="13900001001", product_interest="CRM 标准版", status="new",
              owner_id=sales.id, remark="官网表单咨询，待首次联系。", created_by=sales.id),
         Lead(code="LD20260002", name="宁波海川贸易线索", source="exhibition", contact_name="周女士",
              contact_phone="13900001002", product_interest="客户与商机管理", status="following",
@@ -188,7 +188,7 @@ def seed_demo(db: Session, admin: User, manager: User, sales: User) -> None:
     db.flush()
 
     opportunities = [
-        Opportunity(code="OP20260001", name="星辰智造 CRM 一期项目", customer_id=customers[0].id,
+        Opportunity(code="OP20260001", name="星辰智造 CRM 项目", customer_id=customers[0].id,
                     stage="proposal", amount=120000, expected_close_date=today + timedelta(days=20),
                     owner_id=sales.id, remark="已完成初步方案，等待客户反馈。", created_by=sales.id),
         Opportunity(code="OP20260002", name="云联信息客户管理升级", customer_id=customers[1].id,
@@ -199,7 +199,7 @@ def seed_demo(db: Session, admin: User, manager: User, sales: User) -> None:
     db.flush()
 
     contracts = [
-        Contract(contract_no="HT20260001", name="星辰智造 CRM 一期开发合同", customer_id=customers[0].id,
+        Contract(contract_no="HT20260001", name="星辰智造 CRM 开发合同", customer_id=customers[0].id,
                  opportunity_id=opportunities[0].id, amount=120000, sign_date=today - timedelta(days=10),
                  status="active", owner_id=sales.id, remark="按里程碑付款。", created_by=admin.id),
     ]
@@ -218,7 +218,7 @@ def seed_demo(db: Session, admin: User, manager: User, sales: User) -> None:
 
     followups = [
         FollowUp(customer_id=customers[0].id, opportunity_id=opportunities[0].id, method="visit",
-                 content="上门沟通一期功能范围，客户确认线索、客户、商机和合同回款为重点。",
+                 content="上门沟通项目功能范围，客户确认线索、客户、商机和合同回款为重点。",
                  next_follow_at=now + timedelta(days=2), owner_id=sales.id, created_by=sales.id),
         FollowUp(customer_id=customers[1].id, opportunity_id=opportunities[1].id, method="phone",
                  content="电话确认客户规模和部署方式，客户倾向私有化部署。",

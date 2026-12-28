@@ -288,7 +288,7 @@ onMounted(() => { loadCustomers(); load() })
       <div v-if="formError" class="alert" style="margin-bottom: 12px">{{ formError }}</div>
       <div class="form-grid">
         <div class="field"><label>合同编号</label><input v-model.trim="form.contract_no" class="input" placeholder="留空自动生成，如 HT20260001" /></div>
-        <div class="field"><label>合同名称</label><input v-model.trim="form.name" class="input" placeholder="如：CRM 一期开发合同" /></div>
+        <div class="field"><label>合同名称</label><input v-model.trim="form.name" class="input" placeholder="如：CRM 开发合同" /></div>
         <div class="field">
           <label>关联客户 <span class="req">*</span></label>
           <select v-model="form.customer_id" class="select">

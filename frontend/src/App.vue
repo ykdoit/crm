@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, getToken, setToken, type MetaData, type UserInfo } from './api'
 import { notices } from './notify'
+import ThemeSwitcher from './components/ThemeSwitcher.vue'
 import LoginView from './views/LoginView.vue'
 import DashboardView from './views/DashboardView.vue'
 import LeadsView from './views/LeadsView.vue'
@@ -122,7 +123,7 @@ onBeforeUnmount(() => window.removeEventListener('crm-auth-expired', onAuthExpir
         <span class="brand-logo">CRM</span>
         <div>
           <div class="brand-name">客户关系管理</div>
-          <div class="brand-sub">CRM 一期</div>
+          <div class="brand-sub">销售与客户运营</div>
         </div>
       </div>
       <nav class="nav">
@@ -157,6 +158,7 @@ onBeforeUnmount(() => window.removeEventListener('crm-auth-expired', onAuthExpir
           <div class="topbar-sub">当前账号：{{ user.name || user.username }}（{{ user.username }}） · {{ roleLabel }}</div>
         </div>
         <div class="topbar-right">
+          <ThemeSwitcher />
           <span class="badge blue">{{ roleLabel }}</span>
           <span class="badge gray">{{ scopeLabel }}</span>
         </div>

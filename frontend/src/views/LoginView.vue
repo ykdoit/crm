@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { api, setToken, type UserInfo } from '../api'
 import { notify } from '../notify'
+import ThemeSwitcher from '../components/ThemeSwitcher.vue'
 
 const emit = defineEmits<{ (e: 'logged-in', user: UserInfo): void }>()
 
@@ -44,19 +45,22 @@ async function submit() {
       </div>
       <div>
         <h1>让线索、客户与回款<br />清晰可控</h1>
-        <p>面向中小微企业的一期客户关系管理平台，覆盖线索转化、客户档案、销售跟进、商机推进、合同回款台账与经营报表。</p>
+        <p>面向中小微企业的客户关系管理平台，覆盖线索转化、客户档案、销售跟进、商机推进、合同回款台账与经营报表。</p>
         <div class="login-points">
           <div class="login-point"><span>01</span><div><strong>线索到客户全流程</strong><span>线索登记、分配、跟进、转客户，过程可追溯</span></div></div>
           <div class="login-point"><span>02</span><div><strong>销售过程管理</strong><span>联系人、跟进记录、商机阶段与预计成交管理</span></div></div>
           <div class="login-point"><span>03</span><div><strong>合同与回款台账</strong><span>合同信息、回款计划、回款登记与逾期提示</span></div></div>
         </div>
       </div>
-      <p style="margin: 0; color: #7e97be; font-size: 12px;">CRM 一期 · 开发联调版本</p>
+      <p style="margin: 0; color: #7e97be; font-size: 12px;">客户关系管理系统 · 开发联调版本</p>
     </section>
 
     <section class="login-panel">
       <form class="login-card" @submit.prevent="submit">
-        <h2>登录管理后台</h2>
+        <div class="flex" style="justify-content: space-between; align-items: flex-start; margin-bottom: 6px">
+          <h2 style="margin: 0">登录管理后台</h2>
+          <ThemeSwitcher />
+        </div>
         <p class="sub">使用 CRM 账号登录，管理线索、客户与销售数据。</p>
         <div v-if="error" class="alert" style="margin-bottom: 14px">{{ error }}</div>
         <div class="field">
