@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, type OptionItem, type Row, type UserInfo } from '../api'
 import Modal from '../components/Modal.vue'
+import CIcon from '../components/CIcon.vue'
 import { notify } from '../notify'
 import { fmtDateTime, truncate } from '../utils'
 
@@ -323,7 +324,7 @@ onMounted(() => {
         </select>
         <button type="button" class="btn btn-primary" @click="searchUsers">查询</button>
         <div class="toolbar-right">
-          <button v-if="can('system:user')" type="button" class="btn btn-primary" @click="openCreateUser">+ 新增用户</button>
+          <button v-if="can('system:user')" type="button" class="btn btn-primary" @click="openCreateUser"><CIcon name="plus" :size="14" />新增用户</button>
         </div>
       </div>
       <section class="card">
@@ -366,7 +367,7 @@ onMounted(() => {
       <div class="toolbar">
         <span class="small muted">角色用于控制菜单与操作权限，数据范围控制可见客户数据。</span>
         <div class="toolbar-right">
-          <button v-if="can('system:role')" type="button" class="btn btn-primary" @click="openCreateRole">+ 新增角色</button>
+          <button v-if="can('system:role')" type="button" class="btn btn-primary" @click="openCreateRole"><CIcon name="plus" :size="14" />新增角色</button>
         </div>
       </div>
       <section class="card">
@@ -404,7 +405,7 @@ onMounted(() => {
         </select>
         <button type="button" class="btn" @click="loadDicts">查询</button>
         <div class="toolbar-right">
-          <button v-if="can('system:dict')" type="button" class="btn btn-primary" @click="openCreateDict">+ 新增字典项</button>
+          <button v-if="can('system:dict')" type="button" class="btn btn-primary" @click="openCreateDict"><CIcon name="plus" :size="14" />新增字典项</button>
         </div>
       </div>
       <section class="card">

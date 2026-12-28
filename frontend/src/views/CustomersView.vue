@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api, type MetaData, type Row } from '../api'
 import Modal from '../components/Modal.vue'
+import CIcon from '../components/CIcon.vue'
 import CustomerDetailDrawer from '../components/CustomerDetailDrawer.vue'
 import { notify } from '../notify'
 import { customerLevelMap, fmtDateTime, statusLabel, statusTone } from '../utils'
@@ -264,7 +265,7 @@ onMounted(load)
         <p class="page-desc">维护客户档案、分级标签、联系人和客户归属。</p>
       </div>
       <div class="page-actions">
-        <button v-if="can('customer:write')" type="button" class="btn btn-primary" @click="openCreate">+ 新增客户</button>
+        <button v-if="can('customer:write')" type="button" class="btn btn-primary" @click="openCreate"><CIcon name="plus" :size="14" />新增客户</button>
       </div>
     </div>
 

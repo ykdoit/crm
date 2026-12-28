@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api, type MetaData, type Row } from '../api'
 import Modal from '../components/Modal.vue'
+import CIcon from '../components/CIcon.vue'
 import { notify } from '../notify'
 import { contractStatusMap, fmtDate, fmtMoney, paymentStatusMap, statusLabel, statusTone } from '../utils'
 
@@ -227,7 +228,7 @@ onMounted(() => { loadCustomers(); load() })
         <p class="page-desc">维护合同台账、回款计划和回款登记，跟踪合同执行与回款进度。</p>
       </div>
       <div class="page-actions">
-        <button v-if="can('contract:write')" type="button" class="btn btn-primary" @click="openCreate">+ 新增合同</button>
+        <button v-if="can('contract:write')" type="button" class="btn btn-primary" @click="openCreate"><CIcon name="plus" :size="14" />新增合同</button>
       </div>
     </div>
 

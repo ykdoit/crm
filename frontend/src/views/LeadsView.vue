@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api, type MetaData, type Row } from '../api'
 import Modal from '../components/Modal.vue'
+import CIcon from '../components/CIcon.vue'
 import { notify } from '../notify'
 import { fmtDateTime, leadStatusMap, statusLabel, statusTone, toDateTimeInput } from '../utils'
 
@@ -150,7 +151,7 @@ onMounted(load)
         <p class="page-desc">登记、分配和跟进销售线索，支持线索转客户。</p>
       </div>
       <div class="page-actions">
-        <button v-if="can('lead:write')" type="button" class="btn btn-primary" @click="openCreate">+ 新增线索</button>
+        <button v-if="can('lead:write')" type="button" class="btn btn-primary" @click="openCreate"><CIcon name="plus" :size="14" />新增线索</button>
       </div>
     </div>
 

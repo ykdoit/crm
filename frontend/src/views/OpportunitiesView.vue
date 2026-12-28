@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, type MetaData, type Row } from '../api'
 import Modal from '../components/Modal.vue'
+import CIcon from '../components/CIcon.vue'
 import { notify } from '../notify'
 import { fmtDate, fmtMoney, stageMap, statusLabel, statusTone } from '../utils'
 
@@ -218,7 +219,7 @@ onMounted(() => { loadCustomers(); load() })
           <button type="button" :class="{ active: viewMode === 'table' }" @click="switchView('table')">列表</button>
           <button type="button" :class="{ active: viewMode === 'board' }" @click="switchView('board')">销售看板</button>
         </div>
-        <button v-if="can('opportunity:write')" type="button" class="btn btn-primary" @click="openCreate">+ 新增商机</button>
+        <button v-if="can('opportunity:write')" type="button" class="btn btn-primary" @click="openCreate"><CIcon name="plus" :size="14" />新增商机</button>
       </div>
     </div>
 

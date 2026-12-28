@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { api, type MetaData, type Row } from '../api'
+import CIcon from '../components/CIcon.vue'
 import { fmtDate, fmtDateTime, fmtMoney, fmtMoneyCompact, leadStatusMap, statusLabel, stageMap, paymentStatusMap, truncate } from '../utils'
 
 defineProps<{ meta: MetaData }>()
@@ -81,8 +82,8 @@ onMounted(load)
         <p class="page-desc">查看客户、线索、商机与合同回款的整体经营情况。</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn" :disabled="loading" @click="load">刷新</button>
-        <button type="button" class="btn btn-primary" @click="emit('navigate', 'leads')">新增线索</button>
+        <button type="button" class="btn" :disabled="loading" @click="load"><CIcon name="refresh" :size="14" />刷新</button>
+        <button type="button" class="btn btn-primary" @click="emit('navigate', 'leads')"><CIcon name="plus" :size="14" />新增线索</button>
       </div>
     </div>
 

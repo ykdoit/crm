@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api, getToken, setToken, type MetaData, type UserInfo } from './api'
 import { notices } from './notify'
-import ThemeSwitcher from './components/ThemeSwitcher.vue'
+import CIcon from './components/CIcon.vue'
 import LoginView from './views/LoginView.vue'
 import DashboardView from './views/DashboardView.vue'
 import LeadsView from './views/LeadsView.vue'
@@ -20,15 +20,35 @@ interface NavItem {
   perms: string[]
 }
 
-const navItems: NavItem[] = [
-  { key: 'dashboard', label: '工作台', icon: '📊', perms: ['report:read'] },
-  { key: 'leads', label: '线索管理', icon: '🎯', perms: ['lead:read'] },
-  { key: 'customers', label: '客户管理', icon: '🏢', perms: ['customer:read'] },
-  { key: 'followups', label: '销售跟进', icon: '📝', perms: ['followup:read'] },
-  { key: 'opportunities', label: '商机管理', icon: '💼', perms: ['opportunity:read'] },
-  { key: 'contracts', label: '合同与回款', icon: '📄', perms: ['contract:read'] },
-  { key: 'reports', label: '统计报表', icon: '📈', perms: ['report:read'] },
-  { key: 'system', label: '系统管理', icon: '⚙️', perms: ['system:user', 'system:role', 'system:dict', 'system:log'] },
+interface NavSection {
+  title: string
+  items: NavItem[]
+}
+
+const sections: NavSection[] = [
+  {
+    title: '经营概览',
+    items: [
+      { key: 'dashboard', label: '工作台', icon: 'dashboard', perms: ['report:read'] },
+      { key: 'reports', label: '统计报表', icon: 'report', perms: ['report:read'] },
+    ],
+  },
+  {
+    title: '销售过程',
+    items: [
+      { key: 'leads', label: '线索管理', icon: 'lead', perms: ['lead:read'] },
+      { key: 'customers', label: '客户管理', icon: 'customer', perms: ['customer:read'] },
+      { key: 'followups', label: '销售跟进', icon: 'followup', perms: ['followup:read'] },
+      { key: 'opportunities', label: '商机管理', icon: 'opportunity', perms: ['opportunity:read'] },
+      { key: 'contracts', label: '合同与回款', icon: 'contract', perms: ['contract:read'] },
+    ],
+  },
+  {
+    title: '系统管理',
+    items: [
+      { key: 'system', label: '系统设置', icon: 'system', perms: ['system:user', 'system:role', 'system:dict', 'system:log'] },
+    ],
+  },
 ]
 
 const emptyMeta: MetaData = {
@@ -44,27 +64,28 @@ const user = ref<UserInfo | null>(null)
 const meta = ref<MetaData>({ ...emptyMeta })
 const booting = ref(!!getToken())
 const active = ref('dashboard')
-const metaLoading = ref(false)
 
 function can(permission: string): boolean {
   const perms = user.value?.permissions || []
   return perms.includes('*') || perms.includes(permission)
 }
 
-const visibleNav = computed(() => navItems.filter((item) => item.perms.some((perm) => can(perm))))
-const activeItem = computed(() => visibleNav.value.find((item) => item.key === active.value) || visibleNav.value[0])
+const visibleSections = computed(() =>
+  sections
+    .map((section) => ({ ...section, items: section.items.filter((item) => item.perms.some((perm) => can(perm))) }))
+    .filter((section) => section.items.length > 0),
+)
+const allVisibleItems = computed(() => visibleSections.value.flatMap((section) => section.items))
+const activeItem = computed(() => allVisibleItems.value.find((item) => item.key === active.value) || allVisibleItems.value[0])
 const scopeLabel = computed(() => (user.value?.data_scope === 'all' ? '全部数据' : '本人数据'))
 const roleLabel = computed(() => user.value?.role_name || user.value?.role_code || '')
 const initial = computed(() => (user.value?.name || user.value?.username || 'U').slice(0, 1).toUpperCase())
 
 async function loadMeta() {
-  metaLoading.value = true
   try {
     meta.value = await api.meta()
   } catch {
     // 元数据加载失败不阻塞主要功能
-  } finally {
-    metaLoading.value = false
   }
 }
 
@@ -72,8 +93,8 @@ async function loadMe() {
   try {
     user.value = await api.me()
     await loadMeta()
-    if (!visibleNav.value.some((item) => item.key === active.value)) {
-      active.value = visibleNav.value[0]?.key || 'dashboard'
+    if (!allVisibleItems.value.some((item) => item.key === active.value)) {
+      active.value = allVisibleItems.value[0]?.key || 'dashboard'
     }
   } catch {
     setToken('')
@@ -123,22 +144,25 @@ onBeforeUnmount(() => window.removeEventListener('crm-auth-expired', onAuthExpir
         <span class="brand-logo">CRM</span>
         <div>
           <div class="brand-name">客户关系管理</div>
-          <div class="brand-sub">销售与客户运营</div>
+          <div class="brand-sub">Sales CRM</div>
         </div>
       </div>
-      <nav class="nav">
-        <button
-          v-for="item in visibleNav"
-          :key="item.key"
-          type="button"
-          class="nav-item"
-          :class="{ active: active === item.key }"
-          @click="active = item.key"
-        >
-          <span class="nav-icon">{{ item.icon }}</span>
-          <span>{{ item.label }}</span>
-        </button>
-      </nav>
+      <template v-for="section in visibleSections" :key="section.title">
+        <div class="nav-section">{{ section.title }}</div>
+        <nav class="nav">
+          <button
+            v-for="item in section.items"
+            :key="item.key"
+            type="button"
+            class="nav-item"
+            :class="{ active: active === item.key }"
+            @click="active = item.key"
+          >
+            <CIcon :name="item.icon" :size="16" />
+            <span>{{ item.label }}</span>
+          </button>
+        </nav>
+      </template>
       <div class="sidebar-foot">
         <div class="side-user">
           <span class="side-avatar">{{ initial }}</span>
@@ -147,7 +171,10 @@ onBeforeUnmount(() => window.removeEventListener('crm-auth-expired', onAuthExpir
             <div class="side-user-role">{{ roleLabel }} · {{ scopeLabel }}</div>
           </div>
         </div>
-        <button type="button" class="side-logout" @click="logout">退出登录</button>
+        <button type="button" class="side-logout" @click="logout">
+          <CIcon name="logout" :size="14" />
+          <span>退出登录</span>
+        </button>
       </div>
     </aside>
 
@@ -155,12 +182,10 @@ onBeforeUnmount(() => window.removeEventListener('crm-auth-expired', onAuthExpir
       <header class="topbar">
         <div>
           <div class="topbar-title">{{ activeItem?.label || '工作台' }}</div>
-          <div class="topbar-sub">当前账号：{{ user.name || user.username }}（{{ user.username }}） · {{ roleLabel }}</div>
+          <div class="topbar-sub">{{ user.name || user.username }} · {{ roleLabel }}</div>
         </div>
         <div class="topbar-right">
-          <ThemeSwitcher />
-          <span class="badge blue">{{ roleLabel }}</span>
-          <span class="badge gray">{{ scopeLabel }}</span>
+          <span class="badge" :class="user.data_scope === 'all' ? 'indigo' : 'gray'">{{ scopeLabel }}</span>
         </div>
       </header>
 

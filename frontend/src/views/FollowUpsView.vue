@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api, type MetaData, type Row } from '../api'
 import Modal from '../components/Modal.vue'
+import CIcon from '../components/CIcon.vue'
 import { notify } from '../notify'
 import { fmtDateTime, followMethodMap, toDateTimeInput, truncate } from '../utils'
 
@@ -143,7 +144,7 @@ onMounted(() => { load(); loadOptions() })
         <p class="page-desc">记录客户、线索和商机的销售跟进过程与下次跟进计划。</p>
       </div>
       <div class="page-actions">
-        <button v-if="can('followup:write')" type="button" class="btn btn-primary" @click="openCreate">+ 新增跟进</button>
+        <button v-if="can('followup:write')" type="button" class="btn btn-primary" @click="openCreate"><CIcon name="plus" :size="14" />新增跟进</button>
       </div>
     </div>
 
