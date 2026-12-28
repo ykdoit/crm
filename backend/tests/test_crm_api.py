@@ -5,6 +5,7 @@ import secrets
 import shutil
 import sys
 import tempfile
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,14 +107,35 @@ def main():
             "contract_id": contract["id"], "amount": 20000, "paid_date": "2026-12-28", "method": "bank",
         }))
         assert payment["status"] == "paid"
+        pending_payment = data_of(client.post("/api/v1/crm/payments", headers=admin, json={
+            "contract_id": contract["id"], "amount": 10000, "due_date": date.today().isoformat(), "method": "bank",
+        }))
+        assert pending_payment["status"] in ("pending", "overdue")
         contracts = data_of(client.get("/api/v1/crm/contracts", headers=admin))["items"]
         current = next(c for c in contracts if c["id"] == contract["id"])
         assert current["paid_amount"] == 20000 and current["unpaid_amount"] == 30000
+        due_followup = data_of(client.post("/api/v1/crm/follow-ups", headers=admin, json={
+            "customer_id": converted_customer_id, "method": "phone", "content": "约定今日回访",
+            "next_follow_at": datetime.utcnow().isoformat(timespec="seconds"),
+        }))
+        assert due_followup["next_follow_at"]
+
+        # 客户 360 详情
+        detail = data_of(client.get(f"/api/v1/crm/customers/{converted_customer_id}/detail", headers=admin))
+        assert detail["customer"]["id"] == converted_customer_id
+        assert detail["stats"]["opportunity_count"] == 1
+        assert detail["stats"]["contract_amount"] == 50000 and detail["stats"]["received_amount"] == 20000
+        assert detail["stats"]["payment_count"] == 2
+        assert len(detail["contracts"]) == 1 and len(detail["contracts"][0]["payments"]) == 2
+        assert len(detail["followups"]) >= 2
 
         # 报表与导出
         summary = data_of(client.get("/api/v1/crm/reports/summary", headers=admin))
         assert summary["customer_total"] == 2 and summary["lead_total"] == 1
         assert summary["contract_amount"] == 50000 and summary["received_amount"] == 20000
+        assert summary["todos"]["counts"]["followups"] >= 1
+        assert summary["todos"]["counts"]["payments"] >= 1
+        assert summary["todos"]["counts"]["total"] >= 2
         for fmt in ("csv", "xlsx"):
             exp = client.get("/api/v1/crm/reports/export", params={"type": "contracts", "format": fmt}, headers=admin)
             assert exp.status_code == 200 and exp.content

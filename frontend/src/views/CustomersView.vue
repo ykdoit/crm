@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api, type MetaData, type Row } from '../api'
 import Modal from '../components/Modal.vue'
+import CustomerDetailDrawer from '../components/CustomerDetailDrawer.vue'
 import { notify } from '../notify'
 import { customerLevelMap, fmtDateTime, statusLabel, statusTone } from '../utils'
 
@@ -36,6 +37,9 @@ const contactLoading = ref(false)
 const contactForm = reactive<Row>({})
 const contactSaving = ref(false)
 const contactError = ref('')
+
+const showDetail = ref(false)
+const detailId = ref<number | null>(null)
 
 function blankForm() {
   return {
@@ -183,6 +187,21 @@ function openContacts(row: Row) {
   loadContacts()
 }
 
+function openDetail(row: Row) {
+  detailId.value = row.id
+  showDetail.value = true
+}
+
+function onDetailEdit(customer: Row) {
+  showDetail.value = false
+  openEdit(customer)
+}
+
+function onDetailContacts(customer: Row) {
+  showDetail.value = false
+  openContacts(customer)
+}
+
 function editContact(row: Row) {
   Object.assign(contactForm, {
     id: row.id, name: row.name || '', position: row.position || '', phone: row.phone || '',
@@ -274,7 +293,7 @@ onMounted(load)
           <tbody>
             <tr v-for="row in items" :key="row.id">
               <td>
-                <span class="cell-main">{{ row.name }}</span>
+                <button type="button" class="customer-name-link" @click="openDetail(row)">{{ row.name }}</button>
                 <span class="cell-sub">{{ row.code }}</span>
               </td>
               <td>
@@ -288,6 +307,7 @@ onMounted(load)
               <td>{{ row.owner_name || '-' }}</td>
               <td>
                 <div class="actions">
+                  <button type="button" class="link-btn" @click="openDetail(row)">详情</button>
                   <button type="button" class="link-btn" @click="openContacts(row)">联系人</button>
                   <button v-if="can('customer:write')" type="button" class="link-btn" @click="openEdit(row)">编辑</button>
                   <button v-if="can('customer:write')" type="button" class="link-btn muted" @click="openTransfer(row)">转移</button>
@@ -438,5 +458,23 @@ onMounted(load)
         <button type="button" class="btn" @click="showContacts = false">关闭</button>
       </template>
     </Modal>
+
+    <CustomerDetailDrawer
+      v-model="showDetail"
+      :customer-id="detailId"
+      :meta="meta"
+      :can="can"
+      @edit="onDetailEdit"
+      @manage-contacts="onDetailContacts"
+      @changed="load"
+    />
   </div>
 </template>
+
+<style scoped>
+.customer-name-link {
+  border: 0; background: transparent; padding: 0; margin: 0;
+  color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; text-align: left;
+}
+.customer-name-link:hover { text-decoration: underline; }
+</style>

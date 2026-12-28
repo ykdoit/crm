@@ -59,6 +59,17 @@ const stageRows = computed(() => {
 const recentFollowUps = computed(() => (summary.value?.recent_followups || []) as Row[])
 const recentPayments = computed(() => (summary.value?.recent_payments || []) as Row[])
 
+const todoData = computed(() => (summary.value?.todos || {}) as Row)
+const todoFollowups = computed(() => (todoData.value.followups || []) as Row[])
+const todoPayments = computed(() => (todoData.value.payments || []) as Row[])
+const todoOpportunities = computed(() => (todoData.value.opportunities || []) as Row[])
+const todoCounts = computed(() => (todoData.value.counts || {}) as Row)
+const todoTotal = computed(() => Number(todoCounts.value.total || 0))
+
+function isOverdue(value?: string | null): boolean {
+  return !!value && new Date(value).getTime() < Date.now()
+}
+
 onMounted(load)
 </script>
 
@@ -86,6 +97,62 @@ onMounted(load)
           <div class="kpi-hint">{{ card.hint }}</div>
         </div>
       </div>
+
+      <section class="card todo-card">
+        <header class="card-head">
+          <div>
+            <h2 class="card-title">待办提醒</h2>
+            <p class="card-desc">优先处理即将到期或已逾期的跟进、回款与商机</p>
+          </div>
+          <span class="badge" :class="todoTotal > 0 ? 'amber' : 'green'">{{ todoTotal > 0 ? `${todoTotal} 项待处理` : '暂无待办' }}</span>
+        </header>
+        <div class="todo-columns">
+          <div class="todo-col">
+            <div class="todo-col__head">
+              <span>待跟进 <strong>{{ todoCounts.followups ?? 0 }}</strong></span>
+              <button type="button" class="link-btn" @click="emit('navigate', 'followups')">查看全部 →</button>
+            </div>
+            <button v-for="row in todoFollowups" :key="row.id" type="button" class="todo-row" @click="emit('navigate', 'followups')">
+              <span class="grow">
+                <strong>{{ row.customer_name || row.lead_name || row.opportunity_name || '跟进对象' }}</strong>
+                <small>{{ fmtDateTime(row.next_follow_at) }} · {{ row.owner_name || '-' }}</small>
+              </span>
+              <span class="badge" :class="isOverdue(row.next_follow_at) ? 'red' : 'amber'">{{ isOverdue(row.next_follow_at) ? '已逾期' : '即将跟进' }}</span>
+            </button>
+            <div v-if="!todoFollowups.length" class="todo-empty">暂无到期跟进</div>
+          </div>
+
+          <div class="todo-col">
+            <div class="todo-col__head">
+              <span>到期/逾期回款 <strong>{{ todoCounts.payments ?? 0 }}</strong></span>
+              <button type="button" class="link-btn" @click="emit('navigate', 'contracts')">查看合同 →</button>
+            </div>
+            <button v-for="row in todoPayments" :key="row.id" type="button" class="todo-row" @click="emit('navigate', 'contracts')">
+              <span class="grow">
+                <strong>{{ row.contract_no }} · {{ fmtMoney(row.amount) }}</strong>
+                <small>{{ row.customer_name }} · 到期 {{ fmtDate(row.due_date) }}</small>
+              </span>
+              <span class="badge" :class="row.status === 'overdue' ? 'red' : 'amber'">{{ row.status === 'overdue' ? '已逾期' : '待回款' }}</span>
+            </button>
+            <div v-if="!todoPayments.length" class="todo-empty">暂无到期回款</div>
+          </div>
+
+          <div class="todo-col">
+            <div class="todo-col__head">
+              <span>临近成交商机 <strong>{{ todoCounts.opportunities ?? 0 }}</strong></span>
+              <button type="button" class="link-btn" @click="emit('navigate', 'opportunities')">查看看板 →</button>
+            </div>
+            <button v-for="row in todoOpportunities" :key="row.id" type="button" class="todo-row" @click="emit('navigate', 'opportunities')">
+              <span class="grow">
+                <strong>{{ row.name }}</strong>
+                <small>{{ row.customer_name }} · {{ fmtMoney(row.amount) }}</small>
+              </span>
+              <span class="badge" :class="isOverdue(row.expected_close_date) ? 'red' : 'indigo'">{{ fmtDate(row.expected_close_date) }}</span>
+            </button>
+            <div v-if="!todoOpportunities.length" class="todo-empty">暂无临近成交商机</div>
+          </div>
+        </div>
+      </section>
 
       <div class="grid-2" style="margin-bottom: 16px">
         <section class="card">
@@ -188,3 +255,53 @@ onMounted(load)
     </template>
   </div>
 </template>
+
+<style scoped>
+.todo-card { margin-bottom: 16px; }
+.todo-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.todo-col {
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+}
+.todo-col:last-child { border-right: 0; }
+.todo-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.todo-col__head strong { color: var(--text); font-size: 13px; margin-left: 3px; }
+.todo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.todo-row:hover { border-color: var(--border-strong); background: var(--panel); transform: translateY(-1px); }
+.todo-row strong { display: block; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-row small { display: block; margin-top: 2px; color: var(--text-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-empty { padding: 14px 8px; text-align: center; color: var(--text-3); font-size: 12px; border: 1px dashed var(--border); border-radius: 9px; }
+@media (max-width: 960px) {
+  .todo-columns { grid-template-columns: 1fr; }
+  .todo-col { border-right: 0; border-bottom: 1px solid var(--border); }
+  .todo-col:last-child { border-bottom: 0; }
+}
+</style>

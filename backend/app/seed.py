@@ -189,7 +189,7 @@ def seed_demo(db: Session, admin: User, manager: User, sales: User) -> None:
 
     opportunities = [
         Opportunity(code="OP20260001", name="星辰智造 CRM 项目", customer_id=customers[0].id,
-                    stage="proposal", amount=120000, expected_close_date=today + timedelta(days=20),
+                    stage="proposal", amount=120000, expected_close_date=today + timedelta(days=10),
                     owner_id=sales.id, remark="已完成初步方案，等待客户反馈。", created_by=sales.id),
         Opportunity(code="OP20260002", name="云联信息客户管理升级", customer_id=customers[1].id,
                     stage="requirement", amount=68000, expected_close_date=today + timedelta(days=35),
@@ -209,7 +209,7 @@ def seed_demo(db: Session, admin: User, manager: User, sales: User) -> None:
     payments = [
         Payment(contract_id=contracts[0].id, amount=36000, due_date=today - timedelta(days=5),
                 paid_date=today - timedelta(days=5), method="bank", remark="首付款", created_by=sales.id),
-        Payment(contract_id=contracts[0].id, amount=48000, due_date=today + timedelta(days=20),
+        Payment(contract_id=contracts[0].id, amount=48000, due_date=today + timedelta(days=3),
                 method="bank", remark="方案确认款（计划）", created_by=sales.id),
         Payment(contract_id=contracts[0].id, amount=36000, due_date=today + timedelta(days=60),
                 method="bank", remark="验收尾款（计划）", created_by=sales.id),
@@ -219,7 +219,7 @@ def seed_demo(db: Session, admin: User, manager: User, sales: User) -> None:
     followups = [
         FollowUp(customer_id=customers[0].id, opportunity_id=opportunities[0].id, method="visit",
                  content="上门沟通项目功能范围，客户确认线索、客户、商机和合同回款为重点。",
-                 next_follow_at=now + timedelta(days=2), owner_id=sales.id, created_by=sales.id),
+                 next_follow_at=now + timedelta(hours=6), owner_id=sales.id, created_by=sales.id),
         FollowUp(customer_id=customers[1].id, opportunity_id=opportunities[1].id, method="phone",
                  content="电话确认客户规模和部署方式，客户倾向私有化部署。",
                  next_follow_at=now + timedelta(days=4), owner_id=sales.id, created_by=sales.id),

@@ -1,8 +1,8 @@
 """经营看板与报表导出接口。"""
 import csv
 import io
-from datetime import date, datetime
-from typing import Any, Dict, List
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, List, Tuple
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.deps import get_current_user, owner_scope_id, require_perm
 from app.core.errors import AppError
+from app.core.utils import utcnow
 from app.models import Contract, Customer, FollowUp, Lead, Opportunity, Payment, User
 from app.services import (
     contract_dict,
@@ -74,6 +75,29 @@ def report_summary(user: User = Depends(require_perm("report:read")), db: Sessio
     pending_payments = [p for p in payments if payment_status(p) in ("pending", "overdue")]
     overdue_payments = [p for p in payments if payment_status(p) == "overdue"]
 
+    now = utcnow()
+    due_soon_end = today + timedelta(days=7)
+    followup_todo_q = _scoped(db.query(FollowUp), FollowUp, user).filter(
+        FollowUp.next_follow_at.isnot(None),
+        FollowUp.next_follow_at <= now + timedelta(days=1),
+    )
+    due_followups = followup_todo_q.order_by(FollowUp.next_follow_at.asc(), FollowUp.id.asc()).limit(5).all()
+    due_followup_count = followup_todo_q.order_by(None).count()
+
+    due_payment_rows = sorted(
+        [p for p in pending_payments if p.due_date and p.due_date <= due_soon_end],
+        key=lambda p: (p.due_date or date.max, p.id),
+    )
+    due_opportunities = sorted(
+        [
+            o for o in opportunities
+            if o.stage not in ("won", "lost") and o.expected_close_date and o.expected_close_date <= today + timedelta(days=14)
+        ],
+        key=lambda o: (o.expected_close_date or date.max, o.id),
+    )
+    todo_payments = [payment_dict(p) for p in due_payment_rows[:5]]
+    todo_opportunities = [opportunity_dict(o) for o in due_opportunities[:5]]
+
     return ok({
         "customer_total": len(customers),
         "customer_new_this_month": sum(1 for c in customers if c.created_at and c.created_at >= month_start),
@@ -96,13 +120,24 @@ def report_summary(user: User = Depends(require_perm("report:read")), db: Sessio
             {"key": k, "count": opp_by_stage.get(k, 0), "amount": opp_amount_by_stage.get(k, 0)}
             for k in ("initial", "requirement", "proposal", "negotiation", "won", "lost")
         ],
+        "todos": {
+            "followups": [follow_up_dict(row) for row in due_followups],
+            "payments": todo_payments,
+            "opportunities": todo_opportunities,
+            "counts": {
+                "followups": due_followup_count,
+                "payments": len(due_payment_rows),
+                "opportunities": len(due_opportunities),
+                "total": due_followup_count + len(due_payment_rows) + len(due_opportunities),
+            },
+        },
         "recent_followups": [follow_up_dict(row) for row in followups],
         "recent_payments": [payment_dict(p) for p in sorted(payments, key=lambda x: (x.due_date or date.max), reverse=True)[:5]],
         "meta": {"generated_at": iso(datetime.utcnow())},
     })
 
 
-def _export_rows(db: Session, user: User, export_type: str) -> (List[str], List[List[Any]]):
+def _export_rows(db: Session, user: User, export_type: str) -> Tuple[List[str], List[List[Any]]]:
     scope = owner_scope_id(user)
     if export_type == "customers":
         rows = db.query(Customer).order_by(Customer.id.asc()).all()

@@ -121,6 +121,7 @@ export const api = {
   transferCustomer: (id: number, ownerId: number) =>
     request<Row>(`/crm/customers/${id}/transfer`, { method: 'POST', body: JSON.stringify({ owner_id: ownerId }) }),
   deleteCustomer: (id: number) => request(`/crm/customers/${id}`, { method: 'DELETE' }),
+  customerDetail: (id: number) => request<Row>(`/crm/customers/${id}/detail`),
   checkDuplicateCustomer: (name: string) =>
     request<{ items: Row[] }>('/crm/customers/check-duplicate' + qs({ name })),
 

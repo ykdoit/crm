@@ -51,6 +51,7 @@ from app.services import (
     opportunity_dict,
     page_data,
     payment_dict,
+    payment_status,
 )
 
 router = APIRouter(prefix="/crm", tags=["crm"])
@@ -372,6 +373,75 @@ def _contact_scoped(db: Session, contact_id: int, user: User) -> Contact:
         raise AppError("联系人不存在", "NOT_FOUND", 404)
     _can_access_customer(db, row.customer_id, user)
     return row
+
+
+@router.get("/customers/{customer_id}/detail")
+def customer_detail(
+    customer_id: int,
+    user: User = Depends(require_perm("customer:read")),
+    db: Session = Depends(get_db),
+):
+    customer = _get_scoped(db, Customer, customer_id, user, "客户")
+    contacts = (
+        db.query(Contact)
+        .filter(Contact.customer_id == customer_id)
+        .order_by(Contact.is_primary.desc(), Contact.id.asc())
+        .all()
+    )
+    opportunities = (
+        db.query(Opportunity)
+        .filter(Opportunity.customer_id == customer_id)
+        .order_by(Opportunity.updated_at.desc(), Opportunity.id.desc())
+        .all()
+    )
+    contracts = (
+        db.query(Contract)
+        .filter(Contract.customer_id == customer_id)
+        .order_by(Contract.updated_at.desc(), Contract.id.desc())
+        .all()
+    )
+    opportunity_ids = [row.id for row in opportunities]
+    follow_filters = [FollowUp.customer_id == customer_id]
+    if opportunity_ids:
+        follow_filters.append(FollowUp.opportunity_id.in_(opportunity_ids))
+    followups = (
+        db.query(FollowUp)
+        .filter(or_(*follow_filters))
+        .order_by(FollowUp.created_at.desc(), FollowUp.id.desc())
+        .limit(50)
+        .all()
+    )
+    contract_rows = []
+    all_payments = []
+    for contract in contracts:
+        item = contract_dict(contract)
+        contract_payments = sorted(contract.payments or [], key=lambda p: (p.due_date or date.max, p.id))
+        item["payments"] = [payment_dict(p) for p in contract_payments]
+        contract_rows.append(item)
+        all_payments.extend(contract_payments)
+    contract_amount = round(sum(float(c.amount or 0) for c in contracts), 2)
+    received_amount = round(sum(float(p.amount or 0) for p in all_payments if p.paid_date), 2)
+    open_opportunities = [o for o in opportunities if o.stage not in ("won", "lost")]
+    return ok({
+        "customer": customer_dict(customer),
+        "contacts": [contact_dict(row) for row in contacts],
+        "followups": [follow_up_dict(row) for row in followups],
+        "opportunities": [opportunity_dict(row) for row in opportunities],
+        "contracts": contract_rows,
+        "stats": {
+            "contact_count": len(contacts),
+            "opportunity_count": len(opportunities),
+            "open_opportunity_count": len(open_opportunities),
+            "open_opportunity_amount": round(sum(float(o.amount or 0) for o in open_opportunities), 2),
+            "won_opportunity_amount": round(sum(float(o.amount or 0) for o in opportunities if o.stage == "won"), 2),
+            "contract_count": len(contracts),
+            "contract_amount": contract_amount,
+            "received_amount": received_amount,
+            "unreceived_amount": round(max(0.0, contract_amount - received_amount), 2),
+            "payment_count": len(all_payments),
+            "overdue_payment_count": sum(1 for p in all_payments if payment_status(p) == "overdue"),
+        },
+    })
 
 
 @router.get("/customers/{customer_id}/contacts")
